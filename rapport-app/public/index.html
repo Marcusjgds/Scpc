@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RapportManager — Système de Rapports</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+</head>
+<body>
+
+<!-- ════════════════ LOGIN ════════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="logo-icon">📋</div>
+      <h1>RapportManager</h1>
+      <p>Système de gestion des rapports</p>
+    </div>
+
+    <div class="form-group" style="margin-bottom:14px">
+      <label>Nom d'utilisateur</label>
+      <input type="text" id="login-username" placeholder="Votre identifiant" autocomplete="username" />
+    </div>
+    <div class="form-group" style="margin-bottom:20px">
+      <label>Mot de passe</label>
+      <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" />
+    </div>
+    <div id="login-error" style="display:none" class="alert alert-error">⚠️ <span id="login-error-msg"></span></div>
+
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;margin-top:16px;font-size:14px" onclick="doLogin()">
+      🔐 Se connecter
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════ APP ════════════════ -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">📋 RapportMgr</div>
+      <div class="sidebar-user">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div class="user-info">
+          <div class="user-name" id="user-name-display">—</div>
+          <div class="user-role" id="user-role-display">—</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Général</div>
+        <div class="nav-item active" onclick="showSection('dashboard')">
+          <span class="nav-icon">🏠</span> Tableau de bord
+        </div>
+      </div>
+
+      <div class="nav-section" id="nav-staff-section">
+        <div class="nav-section-title">Staff</div>
+        <div class="nav-item" onclick="showSection('rapports-staff')">
+          <span class="nav-icon">🛡️</span> Rapports Staff
+        </div>
+      </div>
+
+      <div class="nav-section" id="nav-dev-section">
+        <div class="nav-section-title">Développement</div>
+        <div class="nav-item" onclick="showSection('rapports-dev')">
+          <span class="nav-icon">💻</span> Rapports Développeur
+        </div>
+      </div>
+
+      <div class="nav-section" id="nav-anim-section">
+        <div class="nav-section-title">Animation</div>
+        <div class="nav-item" onclick="showSection('rapports-anim')">
+          <span class="nav-icon">🎬</span> Rapports Animation
+        </div>
+      </div>
+
+      <div class="nav-section" id="nav-admin-section" style="display:none">
+        <div class="nav-section-title">Administration</div>
+        <div class="nav-item" onclick="showSection('admin-users')">
+          <span class="nav-icon">👥</span> Gestion Utilisateurs
+        </div>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="doLogout()">
+        <span>🚪</span> Déconnexion
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <h2 id="page-title">Tableau de bord</h2>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span id="topbar-role-badge"></span>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="section active" id="section-dashboard">
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card" style="--stat-color:#3b82f6">
+            <div class="stat-value" id="stat-staff">—</div>
+            <div class="stat-label">Rapports Staff</div>
+            <div class="stat-icon">🛡️</div>
+          </div>
+          <div class="stat-card" style="--stat-color:#8b5cf6">
+            <div class="stat-value" id="stat-dev">—</div>
+            <div class="stat-label">Rapports Développeur</div>
+            <div class="stat-icon">💻</div>
+          </div>
+          <div class="stat-card" style="--stat-color:#22c55e">
+            <div class="stat-value" id="stat-anim">—</div>
+            <div class="stat-label">Rapports Animation</div>
+            <div class="stat-icon">🎬</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Bienvenue sur RapportManager</span>
+          </div>
+          <div class="card-body" style="padding:24px;color:var(--text-secondary);font-size:14px;line-height:1.8">
+            <p>Utilisez le menu de gauche pour naviguer entre les différentes sections.</p>
+            <p style="margin-top:8px">Vos accès sont limités selon votre rôle. Seul le fondateur peut accéder à toutes les sections.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RAPPORTS STAFF ── -->
+      <div class="section" id="section-rapports-staff">
+        <div class="card" style="margin-bottom:24px">
+          <div class="card-header">
+            <span class="card-title">🛡️ Rapports Staff</span>
+            <button class="btn btn-primary btn-sm" onclick="openModal('modal-staff')">+ Nouveau rapport</button>
+          </div>
+          <div class="card-body table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticket</th>
+                  <th>Joueur</th>
+                  <th>Staff</th>
+                  <th>Rôle</th>
+                  <th>Description</th>
+                  <th>Preuves</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="staff-table-body">
+                <tr><td colspan="8"><div class="empty-state"><div class="empty-icon">📂</div><p>Chargement...</p></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RAPPORTS DEV ── -->
+      <div class="section" id="section-rapports-dev">
+        <div class="card" style="margin-bottom:24px">
+          <div class="card-header">
+            <span class="card-title">💻 Rapports Développeur</span>
+            <button class="btn btn-primary btn-sm" onclick="openModal('modal-dev')">+ Nouveau rapport</button>
+          </div>
+          <div class="card-body table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Titre</th>
+                  <th>Description</th>
+                  <th>Rôle</th>
+                  <th>Prise de service</th>
+                  <th>Fin de service</th>
+                  <th>Ce qui a été fait</th>
+                  <th>Par</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="dev-table-body">
+                <tr><td colspan="9"><div class="empty-state"><div class="empty-icon">📂</div><p>Chargement...</p></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RAPPORTS ANIM ── -->
+      <div class="section" id="section-rapports-anim">
+        <div class="card" style="margin-bottom:24px">
+          <div class="card-header">
+            <span class="card-title">🎬 Rapports Animation</span>
+            <button class="btn btn-primary btn-sm" onclick="openModal('modal-anim')">+ Nouveau rapport</button>
+          </div>
+          <div class="card-body table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Titre</th>
+                  <th>Description</th>
+                  <th>Rôle</th>
+                  <th>Prise de service</th>
+                  <th>Fin de service</th>
+                  <th>Ce qui a été fait</th>
+                  <th>Par</th>
+                  <th>Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="anim-table-body">
+                <tr><td colspan="9"><div class="empty-state"><div class="empty-icon">📂</div><p>Chargement...</p></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ADMIN USERS ── -->
+      <div class="section" id="section-admin-users">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">👥 Gestion des utilisateurs</span>
+            <button class="btn btn-primary btn-sm" onclick="openModal('modal-user')">+ Créer un compte</button>
+          </div>
+          <div class="card-body table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nom d'utilisateur</th>
+                  <th>Rôle</th>
+                  <th>Créé le</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body">
+                <tr><td colspan="5"><div class="empty-state"><div class="empty-icon">👤</div><p>Chargement...</p></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div><!-- /app -->
+
+<!-- ════════════ MODALS ════════════ -->
+
+<!-- Rapport Staff -->
+<div class="modal-overlay" id="modal-staff">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🛡️ Nouveau rapport Staff</span>
+      <button class="modal-close" onclick="closeModal('modal-staff')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nom du joueur *</label>
+          <input type="text" id="s-joueur" placeholder="Pseudo du joueur" />
+        </div>
+        <div class="form-group">
+          <label>Nom du staff *</label>
+          <input type="text" id="s-staff" placeholder="Pseudo du staff" />
+        </div>
+        <div class="form-group">
+          <label>Rôle du staff *</label>
+          <select id="s-role">
+            <option value="">— Sélectionner —</option>
+            <option value="moderateur-junior">Modérateur Junior</option>
+            <option value="moderateur">Modérateur</option>
+            <option value="moderateur-senior">Modérateur Senior</option>
+            <option value="administrateur">Administrateur</option>
+            <option value="g-moderateur">G-Modérateur</option>
+            <option value="developpeur">Développeur</option>
+            <option value="g-developpeur">G-Développeur</option>
+            <option value="animateur-junior">Animateur Junior</option>
+            <option value="animateur">Animateur</option>
+            <option value="animateur-senior">Animateur Senior</option>
+            <option value="fondateur">Fondateur</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Description de l'incident *</label>
+          <textarea id="s-description" placeholder="Décrivez l'incident en détail..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label>Preuves (lien image/vidéo) <span style="color:var(--text-muted)">(optionnel)</span></label>
+          <input type="text" id="s-preuves" placeholder="https://... ou description des preuves" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-staff')">Annuler</button>
+      <button class="btn btn-primary" onclick="submitStaff()">📝 Soumettre le rapport</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rapport Développeur -->
+<div class="modal-overlay" id="modal-dev">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">💻 Nouveau rapport Développeur</span>
+      <button class="modal-close" onclick="closeModal('modal-dev')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Titre *</label>
+          <input type="text" id="d-titre" placeholder="Titre du rapport" />
+        </div>
+        <div class="form-group full">
+          <label>Description *</label>
+          <textarea id="d-description" placeholder="Description générale..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Rôle *</label>
+          <select id="d-role">
+            <option value="">— Sélectionner —</option>
+            <option value="developpeur">Développeur</option>
+            <option value="g-developpeur">G-Développeur</option>
+            <option value="fondateur">Fondateur</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Prise de service *</label>
+          <input type="time" id="d-prise" />
+        </div>
+        <div class="form-group">
+          <label>Fin de service *</label>
+          <input type="time" id="d-fin" />
+        </div>
+        <div class="form-group full">
+          <label>Ce qui a été fait *</label>
+          <textarea id="d-fait" placeholder="Détaillez les actions réalisées..." style="min-height:120px"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-dev')">Annuler</button>
+      <button class="btn btn-primary" onclick="submitDev()">📝 Soumettre le rapport</button>
+    </div>
+  </div>
+</div>
+
+<!-- Rapport Animation -->
+<div class="modal-overlay" id="modal-anim">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🎬 Nouveau rapport Animation</span>
+      <button class="modal-close" onclick="closeModal('modal-anim')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Titre *</label>
+          <input type="text" id="a-titre" placeholder="Titre du rapport" />
+        </div>
+        <div class="form-group full">
+          <label>Description *</label>
+          <textarea id="a-description" placeholder="Description générale..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Rôle *</label>
+          <select id="a-role">
+            <option value="">— Sélectionner —</option>
+            <option value="animateur-junior">Animateur Junior</option>
+            <option value="animateur">Animateur</option>
+            <option value="animateur-senior">Animateur Senior</option>
+            <option value="administrateur">Administrateur</option>
+            <option value="g-developpeur">G-Développeur</option>
+            <option value="fondateur">Fondateur</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Prise de service *</label>
+          <input type="time" id="a-prise" />
+        </div>
+        <div class="form-group">
+          <label>Fin de service *</label>
+          <input type="time" id="a-fin" />
+        </div>
+        <div class="form-group full">
+          <label>Ce qui a été fait *</label>
+          <textarea id="a-fait" placeholder="Détaillez les actions réalisées..." style="min-height:120px"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-anim')">Annuler</button>
+      <button class="btn btn-primary" onclick="submitAnim()">📝 Soumettre le rapport</button>
+    </div>
+  </div>
+</div>
+
+<!-- Créer Utilisateur -->
+<div class="modal-overlay" id="modal-user">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-user-title">👤 Créer un compte</span>
+      <button class="modal-close" onclick="closeModal('modal-user')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Nom d'utilisateur *</label>
+          <input type="text" id="u-username" placeholder="Identifiant unique" />
+        </div>
+        <div class="form-group full">
+          <label>Mot de passe * <span style="color:var(--text-muted)" id="u-pwd-hint">(min. 6 caractères)</span></label>
+          <input type="password" id="u-password" placeholder="••••••••" />
+        </div>
+        <div class="form-group full">
+          <label>Rôle *</label>
+          <select id="u-role">
+            <option value="">— Sélectionner un rôle —</option>
+            <option value="moderateur-junior">Modérateur Junior</option>
+            <option value="moderateur">Modérateur</option>
+            <option value="moderateur-senior">Modérateur Senior</option>
+            <option value="administrateur">Administrateur</option>
+            <option value="g-moderateur">G-Modérateur</option>
+            <option value="developpeur">Développeur</option>
+            <option value="g-developpeur">G-Développeur</option>
+            <option value="animateur-junior">Animateur Junior</option>
+            <option value="animateur">Animateur</option>
+            <option value="animateur-senior">Animateur Senior</option>
+            <option value="fondateur">Fondateur</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-user')">Annuler</button>
+      <button class="btn btn-primary" id="btn-save-user" onclick="submitUser()">✅ Créer le compte</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
