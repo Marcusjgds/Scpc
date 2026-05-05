@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RapportManager — Système de Rapports</title>
+  <title>SCP Site-11 — Système Interne</title>
   <link rel="stylesheet" href="/css/style.css" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☢</text></svg>">
 </head>
 <body>
 
@@ -13,9 +13,10 @@
 <div id="login-screen">
   <div class="login-box">
     <div class="login-logo">
-      <div class="logo-icon">📋</div>
-      <h1>RapportManager</h1>
-      <p>Système de gestion des rapports</p>
+      <div class="logo-icon">☢</div>
+      <h1>SCP SITE-11</h1>
+      <div class="site-sub">SYSTÈME DE GESTION INTERNE</div>
+      <p style="margin-top:16px;font-family:'Share Tech Mono',monospace;font-size:11px;color:#3d4238;letter-spacing:1px">ACCÈS RÉSERVÉ AU PERSONNEL ACCRÉDITÉ</p>
     </div>
 
     <div class="form-group" style="margin-bottom:14px">
@@ -39,7 +40,7 @@
   <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <div class="sidebar-logo">📋 RapportMgr</div>
+      <div class="sidebar-logo">☢ SCP SITE-11</div>
       <div class="sidebar-user">
         <div class="user-avatar" id="user-avatar">?</div>
         <div class="user-info">
@@ -54,6 +55,9 @@
         <div class="nav-section-title">Général</div>
         <div class="nav-item active" onclick="showSection('dashboard')">
           <span class="nav-icon">🏠</span> Tableau de bord
+        </div>
+        <div class="nav-item" onclick="showSection('profil')">
+          <span class="nav-icon">🪪</span> Mon Profil
         </div>
       </div>
 
@@ -96,6 +100,7 @@
   <!-- MAIN -->
   <main class="main">
     <div class="topbar">
+      <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Menu">☰</button>
       <h2 id="page-title">Tableau de bord</h2>
       <div style="display:flex;gap:10px;align-items:center">
         <span id="topbar-role-badge"></span>
@@ -250,8 +255,112 @@
         </div>
       </div>
 
+      <!-- ── PROFIL ── -->
+      <div class="section" id="section-profil">
+        <div class="profile-grid">
+
+          <!-- Carte ID SCP -->
+          <div>
+            <div class="profile-id-card">
+              <div class="profile-id-header">
+                <div class="profile-avatar-large" id="profile-avatar-large">?</div>
+                <div class="profile-id-info">
+                  <div class="profile-username" id="profile-username">—</div>
+                  <div class="profile-role-display" style="margin-top:8px">
+                    <span class="role-badge" id="profile-role-badge"></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="profile-id-body">
+                <div class="profile-field">
+                  <span class="profile-field-label">Identifiant</span>
+                  <span class="profile-field-value" id="pf-username">—</span>
+                </div>
+                <div class="profile-field">
+                  <span class="profile-field-label">Rang</span>
+                  <span class="profile-field-value" id="pf-role">—</span>
+                </div>
+                <div class="profile-field">
+                  <span class="profile-field-label">Division</span>
+                  <span class="profile-field-value" id="pf-division">—</span>
+                </div>
+                <div class="profile-field">
+                  <span class="profile-field-label">Site</span>
+                  <span class="profile-field-value">SITE-11</span>
+                </div>
+                <div class="profile-field">
+                  <span class="profile-field-label">Statut</span>
+                  <span class="profile-field-value" style="color:#6ab04c">● ACTIF</span>
+                </div>
+              </div>
+
+              <div class="profile-accreditation">
+                <div class="accreditation-label">Niveau d'accréditation</div>
+                <div class="accreditation-bar" id="accred-bar">
+                  <div class="accred-block" data-level="1"></div>
+                  <div class="accred-block" data-level="2"></div>
+                  <div class="accred-block" data-level="3"></div>
+                  <div class="accred-block" data-level="4"></div>
+                  <div class="accred-block" data-level="5"></div>
+                </div>
+                <div class="accreditation-levels">
+                  <span class="accred-level-label">NIV.1</span>
+                  <span class="accred-level-label">NIV.2</span>
+                  <span class="accred-level-label">NIV.3</span>
+                  <span class="accred-level-label">NIV.4</span>
+                  <span class="accred-level-label">NIV.5</span>
+                </div>
+                <div class="clearance-badge" id="clearance-badge">ACCRÉDITATION — NIVEAU ?</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Infos droite -->
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">📂 Divisions SCP</span>
+              </div>
+              <div class="card-body" style="padding:16px">
+                <div class="scp-cards-grid">
+                  <div class="scp-cat-card scp-cat-omni" data-label="O5">
+                    <h4>Omni / Fondation</h4>
+                    <p>Fondateur & G-Développeur. Accès total à tous les systèmes du Site-11.</p>
+                  </div>
+                  <div class="scp-cat-card scp-cat-rouge" data-label="MTF">
+                    <h4>Staff / Sécurité</h4>
+                    <p>Modérateurs & Administrateurs. Maintien de l'ordre et gestion des incidents.</p>
+                  </div>
+                  <div class="scp-cat-card scp-cat-orange" data-label="EVT">
+                    <h4>Animation</h4>
+                    <p>Équipe événementielle. Organisation et gestion des activités du site.</p>
+                  </div>
+                  <div class="scp-cat-card scp-cat-violet" data-label="DEV">
+                    <h4>Développement</h4>
+                    <p>Ingénierie & systèmes. Maintenance et développement de l'infrastructure.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">⚠ Accès aux sections</span>
+              </div>
+              <div class="card-body" style="padding:16px;display:flex;flex-direction:column;gap:8px" id="profile-access-list">
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
     </div><!-- /content -->
   </main>
+  <!-- Sidebar overlay for mobile -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
 </div><!-- /app -->
 
 <!-- ════════════ MODALS ════════════ -->

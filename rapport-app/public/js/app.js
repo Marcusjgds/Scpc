@@ -23,6 +23,26 @@ const ROLE_LABELS = {
   'fondateur': 'Fondateur'
 };
 
+// ── SIDEBAR MOBILE ──
+function toggleSidebar() {
+  const sb = document.querySelector('.sidebar');
+  const ov = document.getElementById('sidebar-overlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('open');
+}
+
+function closeSidebar() {
+  document.querySelector('.sidebar')?.classList.remove('open');
+  document.getElementById('sidebar-overlay')?.classList.remove('open');
+}
+
+// Close sidebar when a nav item is clicked on mobile
+document.addEventListener('click', e => {
+  if (e.target.closest('.nav-item') && window.innerWidth <= 768) {
+    closeSidebar();
+  }
+});
+
 // ── INIT ──
 window.addEventListener('DOMContentLoaded', () => {
   checkAuth();
@@ -137,6 +157,7 @@ function showSection(name) {
 
   const sectionMap = {
     'dashboard': 'section-dashboard',
+    'profil': 'section-profil',
     'rapports-staff': 'section-rapports-staff',
     'rapports-dev': 'section-rapports-dev',
     'rapports-anim': 'section-rapports-anim',
@@ -145,6 +166,7 @@ function showSection(name) {
 
   const titleMap = {
     'dashboard': 'Tableau de bord',
+    'profil': 'Mon Profil',
     'rapports-staff': '🛡️ Rapports Staff',
     'rapports-dev': '💻 Rapports Développeur',
     'rapports-anim': '🎬 Rapports Animation',
@@ -164,6 +186,7 @@ function showSection(name) {
   if (name === 'rapports-dev') loadDevRapports();
   if (name === 'rapports-anim') loadAnimRapports();
   if (name === 'admin-users') loadUsers();
+  if (name === 'profil') loadProfile();
 }
 
 // ── DASHBOARD ──
@@ -490,6 +513,67 @@ async function deleteUser(id) {
   if (!confirm('Supprimer cet utilisateur ?')) return;
   const res = await fetch(`/api/users/${id}`, { method: 'DELETE' });
   if (res.ok) { toast('Utilisateur supprimé', 'info'); loadUsers(); }
+}
+
+// ── PROFILE ──
+const ROLE_CLEARANCE = {
+  'moderateur-junior': { level: 1, division: 'Sécurité / Staff',    color: 'rouge'  },
+  'moderateur':        { level: 2, division: 'Sécurité / Staff',    color: 'rouge'  },
+  'moderateur-senior': { level: 3, division: 'Sécurité / Staff',    color: 'rouge'  },
+  'g-moderateur':      { level: 4, division: 'Sécurité / Staff',    color: 'rouge'  },
+  'administrateur':    { level: 4, division: 'Administration',       color: 'rouge'  },
+  'animateur-junior':  { level: 1, division: 'Animation / Événements', color: 'orange' },
+  'animateur':         { level: 2, division: 'Animation / Événements', color: 'orange' },
+  'animateur-senior':  { level: 3, division: 'Animation / Événements', color: 'orange' },
+  'developpeur':       { level: 3, division: 'Ingénierie / Dev',    color: 'violet' },
+  'g-developpeur':     { level: 5, division: 'Commandement',         color: 'omni'   },
+  'fondateur':         { level: 5, division: 'O5 / Fondation',       color: 'jaune'  },
+};
+
+const CLEARANCE_LABELS = ['', 'NIVEAU 1 — RESTREINT', 'NIVEAU 2 — CONFIDENTIEL', 'NIVEAU 3 — SECRET', 'NIVEAU 4 — TOP SECRET', 'NIVEAU 5 — OMNI'];
+
+function loadProfile() {
+  const u = currentUser;
+  const info = ROLE_CLEARANCE[u.role] || { level: 1, division: 'Non défini', color: 'omni' };
+
+  document.getElementById('profile-avatar-large').textContent = u.username[0].toUpperCase();
+  document.getElementById('profile-username').textContent = u.username.toUpperCase();
+  document.getElementById('pf-username').textContent = u.username;
+  document.getElementById('pf-role').textContent = ROLE_LABELS[u.role] || u.role;
+  document.getElementById('pf-division').textContent = info.division;
+
+  const badge = document.getElementById('profile-role-badge');
+  badge.className = `role-badge role-${u.role}`;
+  badge.textContent = ROLE_LABELS[u.role] || u.role;
+
+  // Accreditation bar
+  const blocks = document.querySelectorAll('#accred-bar .accred-block');
+  blocks.forEach((b, i) => {
+    b.className = 'accred-block';
+    if (i < info.level) b.classList.add(`active-${info.color}`);
+  });
+
+  document.getElementById('clearance-badge').textContent = CLEARANCE_LABELS[info.level] || 'NIVEAU INCONNU';
+
+  // Access list
+  const accessList = document.getElementById('profile-access-list');
+  const sections = [
+    { key: 'rapports-staff',       label: '🛡️ Rapports Staff',       perm: 'rapports-staff' },
+    { key: 'rapports-developpeur', label: '💻 Rapports Développeur', perm: 'rapports-developpeur' },
+    { key: 'rapports-animation',   label: '🎬 Rapports Animation',   perm: 'rapports-animation' },
+    { key: 'admin-users',          label: '👥 Gestion Utilisateurs', perm: 'admin-users' },
+  ];
+
+  accessList.innerHTML = sections.map(s => {
+    const hasAccess = SECTION_PERMISSIONS[s.perm]?.includes(u.role);
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg-input);border-radius:2px;border:1px solid var(--border)">
+        <span style="font-size:13px">${s.label}</span>
+        <span style="font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:1px;color:${hasAccess ? '#6ab04c' : '#c0392b'}">
+          ${hasAccess ? '✔ AUTORISÉ' : '✘ REFUSÉ'}
+        </span>
+      </div>`;
+  }).join('');
 }
 
 // ── HELPERS ──
